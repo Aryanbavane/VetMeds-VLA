@@ -1,0 +1,31 @@
+# Query: const [detectionLogs
+# ContextLines: 1
+
+1 result - 1 file
+
+src\App.tsx:
+  270    const [trackedObjects2, setTrackedObjects2] = useState<TrackedObject[]>([]);
+  271:   const [detectionLogs, setDetectionLogs] = useState<string[]>([]);
+  272:       useEffect(() => {
+  const fetchDetections = async () => {
+    try {
+      const response = await fetch(
+        "http://127.0.0.1:5000/detections"
+      );
+
+      const data = await response.json();
+
+      const logs = data.map(
+        (item: any) =>
+          `🐄 ${item.label} | ${item.confidence}%`
+      );
+
+      setDetectionLogs(logs);
+    } catch (error) {
+      console.error("YOLO API Error:", error);
+    }
+  };
+
+  fetchDetections();
+}, []);
+  272:   const cowCount = trackedObjects1.filter(

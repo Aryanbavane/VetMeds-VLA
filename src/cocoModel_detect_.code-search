@@ -1,0 +1,17 @@
+# Query: cocoModel.detect(
+# ContextLines: 1
+
+3 results - 1 file
+
+src\App.tsx:
+  1033                lastDetectTime = now;
+  1034:               cocoModel.detect(video).then((predictions: any[]) => {
+  1035                  setTrackedObjects1(prev => trackAndUpdateDetections(predictions, prev, canvas.width, canvas.height));
+
+  1157                lastDetectTime = now;
+  1158:               cocoModel.detect(video).then((predictions: any[]) => {
+  1159                  setTrackedObjects2(prev => trackAndUpdateDetections(predictions, prev, canvas.width, canvas.height));
+
+  1220          try {
+  1221:           const predictions = await cocoModel.detect(img);
+  1222            setTrackedObjects2(prevTrackers => {

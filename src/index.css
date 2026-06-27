@@ -1,0 +1,107 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Custom palette colors matching Stitch system design */
+  --color-primary: #00535b;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #006d77;
+  --color-on-primary-container: #9becf7;
+  --color-primary-fixed-dim: #82d3de;
+  --color-[#82d3de]: #82d3de;
+  --color-primary-fixed: #9ff0fb;
+  --color-on-primary-fixed: #001f23;
+  --color-on-primary-fixed-variant: #004f56;
+
+  --color-secondary: #236863;
+  --color-on-secondary: #ffffff;
+  --color-[#236863]: #236863;
+  --color-secondary-container: #a9ece5;
+  --color-on-secondary-container: #286d67;
+  --color-secondary-fixed-dim: #90d3cb;
+  --color-secondary-fixed: #acefe7;
+  --color-on-secondary-fixed: #00201e;
+  --color-on-secondary-fixed-variant: #00504b;
+
+  --color-tertiary: #14553b;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #306d52;
+  --color-on-tertiary-container: #adecca;
+  --color-tertiary-fixed-dim: #95d4b3;
+  --color-tertiary-fixed: #b1f0ce;
+  --color-on-tertiary-fixed: #002114;
+  --color-on-tertiary-fixed-variant: #0e5138;
+
+  --color-background: #f7fafa;
+  --color-on-background: #181c1d;
+
+  --color-surface-bright: #f7fafa;
+  --color-surface-dim: #d7dadb;
+  --color-surface: #f7fafa;
+  --color-on-surface: #181c1d;
+  --color-surface-variant: #e0e3e3;
+  --color-[#e0e3e3]: #e0e3e3;
+  --color-on-surface-variant: #3e494a;
+  --color-[#3e494a]: #3e494a;
+
+  --color-surface-container: #ebeeef;
+  --color-surface-container-low: #f1f4f4;
+  --color-surface-container-high: #e6e9e9;
+  --color-[bg-surface-container-high]: #e6e9e9;
+  --color-surface-container-highest: #e0e3e3;
+  --color-surface-container-lowest: #ffffff;
+
+  --color-outline: #6f797a;
+  --color-[#6f797a]: #6f797a;
+  --color-outline-variant: #bec8ca;
+  --color-[#bec8ca]: #bec8ca;
+
+  --color-error: #ba1a1a;
+  --color-[#ba1a1a]: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-[#93000a]: #93000a;
+  --color-inverse-surface: #2d3132;
+  --color-inverse-on-surface: #eef1f2;
+  --color-inverse-primary: #82d3de;
+}
+
+/* Custom interactive pulse animations */
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 0.4;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2s cubic-bezier(0.25, 0, 0, 1) infinite;
+}
+
+/* Modern scrolling styles */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(243, 244, 246, 0.05);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 83, 91, 0.2);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 83, 91, 0.4);
+}

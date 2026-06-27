@@ -1,0 +1,10 @@
+# Query: const [trackedObjects1
+# ContextLines: 1
+
+1 result - 1 file
+
+src\App.tsx:
+  268  
+  269:   const [trackedObjects1, setTrackedObjects1] = useState<TrackedObject[]>([]);
+  270    const [trackedObjects2, setTrackedObjects2] = useState<TrackedObject[]>([]);
+  271    const [detectionLogs, setDetectionLogs] = useState<string[]>([]);
