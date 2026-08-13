@@ -389,6 +389,10 @@ useEffect(() => {
   const [motionLevel, setMotionLevel] = useState<number>(0);
   const [sensedTemp, setSensedTemp] = useState<number>(38.6);
   const [weatherTemp, setWeatherTemp] = useState<number>(31.4);
+  const [maxTemp, setMaxTemp] = useState<number>(0);
+const [avgTemp, setAvgTemp] = useState<number>(0);
+const [minTemp, setMinTemp] = useState<number>(0);
+const [thermalOnline, setThermalOnline] = useState(false);
   const [detectedType, setDetectedType] = useState<"NONE" | "HUMAN" | "ANIMAL" | "WILD_ANIMAL" | "BIRD">("NONE");
   const [facingMode, setFacingMode] = useState<"user" | "environment">("environment");
   const [availableCameras, setAvailableCameras] = useState<MediaDeviceInfo[]>([]);
@@ -703,6 +707,25 @@ useEffect(() => {
         console.log("Could not obtain Open-Meteo weather parameters.");
       }
     };
+    const fetchThermal = async () => {
+  try {
+    const res = await fetch("/api/thermal");
+    const data = await res.json();
+
+    setMaxTemp(data.maxTemp);
+    setAvgTemp(data.avgTemp);
+    setMinTemp(data.minTemp);
+    setSensedTemp(data.maxTemp);
+    setThermalOnline(true);
+
+  } catch (e) {
+    console.log("Thermal sensor offline");
+    setThermalOnline(false);
+  }
+};
+fetchThermal();
+
+const thermalInterval = setInterval(fetchThermal, 1000);
 
     if (navigator.geolocation) {
       navigator.geolocation.getCurrentPosition(
@@ -726,6 +749,9 @@ useEffect(() => {
         setAvailableCameras(videoDevices);
       })
       .catch(() => {});
+      return () => {
+    clearInterval(thermalInterval);
+};
   }, []);
 
   // Set up Pairing, COCO-SSD, and Transmitter redirection checks

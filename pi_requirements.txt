@@ -1,0 +1,12 @@
+# VetMeds Pi Server — Python Dependencies
+# Optimized for Raspberry Pi 4 (ARM64 / armhf)
+# Install: pip install -r pi_requirements.txt
+
+flask==3.1.1
+flask-cors==5.0.1
+opencv-python-headless==4.11.0.86
+ultralytics==8.3.145
+google-genai==1.14.0
+requests==2.32.3
+psutil==7.0.0
+python-dotenv==1.1.0

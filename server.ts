@@ -3,7 +3,7 @@ import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI, Type } from "@google/genai";
 import dotenv from "dotenv";
-
+import http from "http";
 dotenv.config();
 
 const app = express();
@@ -35,6 +35,30 @@ const ai = getGeminiClient();
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", time: new Date().toISOString() });
 });
+app.get("/api/thermal", async (req, res) => {
+
+ const request = http.get("http://10.130.208.4/data", (response) => {
+
+    let data = "";
+
+    response.on("data", (chunk) => {
+      data += chunk;
+    });
+
+    response.on("end", () => {
+      res.setHeader("Content-Type", "application/json");
+      res.send(data);
+    });
+
+  }).on("error", (err) => {
+
+    res.status(500).json({
+      success: false,
+      message: "ESP32 not reachable",
+      error: err.message
+    });
+});
+  });
 
 // Wireless phone pairings state
 interface PairingSession {

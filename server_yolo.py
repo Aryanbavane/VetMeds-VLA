@@ -22,7 +22,7 @@ def detections():
         cap.release()
         return jsonify([])
 
-    results = model(frame)
+    results = model(frame, imgsz=320)
     print("Boxes:", results[0].boxes)
 
     detected = []

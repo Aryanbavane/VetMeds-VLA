@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VetMeds Livestock AI — Raspberry Pi Dashboard</title>
+  <meta name="description" content="VetMeds AI-powered livestock monitoring dashboard running on Raspberry Pi 4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    /* ================================================================
+       VetMeds Pi Dashboard — Premium Dark Theme
+       ================================================================ */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep: #0a0e1a;
+      --bg-card: rgba(15, 23, 42, 0.75);
+      --bg-card-hover: rgba(20, 30, 55, 0.85);
+      --bg-glass: rgba(255, 255, 255, 0.04);
+      --border: rgba(99, 128, 255, 0.12);
+      --border-glow: rgba(99, 180, 255, 0.25);
+      --text-primary: #e8ecf4;
+      --text-secondary: #8b98b8;
+      --text-muted: #5a6680;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --accent-green: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #a855f7;
+      --gradient-main: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 50%, #22d3ee 100%);
+      --gradient-card: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(10, 15, 30, 0.95));
+      --shadow-soft: 0 4px 24px rgba(0, 0, 0, 0.3);
+      --shadow-glow: 0 0 30px rgba(59, 130, 246, 0.15);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --radius-xs: 6px;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated background gradient mesh */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 10% 20%, rgba(59, 130, 246, 0.08), transparent),
+        radial-gradient(ellipse 60% 50% at 90% 80%, rgba(139, 92, 246, 0.06), transparent),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(34, 211, 238, 0.04), transparent);
+      pointer-events: none;
+      z-index: 0;
+      animation: meshFloat 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes meshFloat {
+      0% { opacity: 0.8; }
+      100% { opacity: 1; }
+    }
+
+    /* ---- Scrollbar ---- */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 128, 255, 0.2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(99, 128, 255, 0.4); }
+
+    /* ---- Layout ---- */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 0 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .header-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--gradient-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 800;
+      color: #fff;
+      box-shadow: var(--shadow-glow);
+      flex-shrink: 0;
+    }
+
+    .header-title {
+      font-size: 22px;
+      font-weight: 800;
+      background: var(--gradient-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+      font-weight: 500;
+    }
+
+    .header-status {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    .status-dot.green { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+    .status-dot.amber { background: var(--accent-amber); box-shadow: 0 0 8px var(--accent-amber); }
+    .status-dot.red { background: var(--accent-red); box-shadow: 0 0 8px var(--accent-red); }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.7; }
+    }
+
+    /* ---- Stats Row ---- */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--gradient-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      backdrop-filter: blur(20px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+      opacity: 0.8;
+    }
+
+    .stat-card:nth-child(1)::before { background: var(--accent-blue); }
+    .stat-card:nth-child(2)::before { background: var(--accent-green); }
+    .stat-card:nth-child(3)::before { background: var(--accent-amber); }
+    .stat-card:nth-child(4)::before { background: var(--accent-cyan); }
+    .stat-card:nth-child(5)::before { background: var(--accent-purple); }
+
+    .stat-card:hover {
+      border-color: var(--border-glow);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    /* ---- Main Grid ---- */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 20px;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ---- Card ---- */
+    .card {
+      background: var(--gradient-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(20px);
+      overflow: hidden;
+      transition: border-color 0.3s;
+    }
+
+    .card:hover {
+      border-color: var(--border-glow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    .card-header-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .card-body {
+      padding: 20px 22px;
+    }
+
+    /* ---- Video Feed ---- */
+    .video-container {
+      position: relative;
+      background: #000;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      aspect-ratio: 4/3;
+    }
+
+    .video-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-overlay {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      background: rgba(0, 0, 0, 0.6);
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      animation: pulse-dot 1.5s ease-in-out infinite;
+    }
+
+    .video-no-feed {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 300px;
+      color: var(--text-muted);
+      gap: 12px;
+    }
+
+    .video-no-feed svg {
+      width: 48px;
+      height: 48px;
+      opacity: 0.3;
+    }
+
+    /* ---- Detection Log ---- */
+    .detection-list {
+      max-height: 420px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .detection-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all 0.25s;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(-10px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .detection-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-glow);
+    }
+
+    .detection-badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+    }
+
+    .detection-label {
+      font-size: 14px;
+      font-weight: 600;
+      flex: 1;
+    }
+
+    .detection-conf {
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .detection-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .conf-high { color: var(--accent-green); }
+    .conf-med { color: var(--accent-amber); }
+    .conf-low { color: var(--accent-red); }
+
+    .badge-animal {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .badge-person {
+      background: rgba(59, 130, 246, 0.15);
+      color: var(--accent-blue);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .badge-vehicle {
+      background: rgba(168, 85, 247, 0.15);
+      color: var(--accent-purple);
+      border: 1px solid rgba(168, 85, 247, 0.3);
+    }
+
+    .badge-other {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 40px;
+      margin-bottom: 12px;
+      opacity: 0.4;
+    }
+
+    /* ---- Diagnostics Panel ---- */
+    .diag-section {
+      margin-top: 20px;
+    }
+
+    .diag-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .diag-textarea {
+      width: 100%;
+      min-height: 80px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      resize: vertical;
+      transition: border-color 0.3s;
+    }
+
+    .diag-textarea:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .diag-textarea::placeholder { color: var(--text-muted); }
+
+    .diag-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .diag-input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      transition: border-color 0.3s;
+    }
+
+    .diag-input:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    .diag-input::placeholder { color: var(--text-muted); }
+
+    .btn-diagnose {
+      padding: 12px 24px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--gradient-main);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-diagnose:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-diagnose:active { transform: translateY(0); }
+
+    .btn-diagnose:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-diagnose .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Diagnosis result */
+    .diag-result {
+      margin-top: 16px;
+      padding: 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-glass);
+      animation: slideIn 0.4s ease-out;
+    }
+
+    .diag-result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .diag-risk {
+      padding: 5px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .risk-high {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--accent-red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .risk-medium {
+      background: rgba(245, 158, 11, 0.15);
+      color: var(--accent-amber);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .risk-normal {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--accent-green);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .diag-mode {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .diag-text {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    .diag-rec-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      margin-bottom: 6px;
+      margin-top: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .diag-rec-points {
+      list-style: none;
+      padding: 0;
+    }
+
+    .diag-rec-points li {
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding: 4px 0 4px 16px;
+      position: relative;
+      line-height: 1.5;
+    }
+
+    .diag-rec-points li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+    }
+
+    /* ---- System Monitor ---- */
+    .sys-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .sys-item {
+      padding: 14px;
+      background: var(--bg-glass);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: all 0.25s;
+    }
+
+    .sys-item:hover {
+      border-color: var(--border-glow);
+    }
+
+    .sys-item-label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .sys-item-value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sys-bar {
+      width: 100%;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 2px;
+      margin-top: 8px;
+      overflow: hidden;
+    }
+
+    .sys-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .fill-blue { background: var(--accent-blue); }
+    .fill-green { background: var(--accent-green); }
+    .fill-amber { background: var(--accent-amber); }
+    .fill-red { background: var(--accent-red); }
+    .fill-cyan { background: var(--accent-cyan); }
+
+    /* ---- Bottom section ---- */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 768px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+      .sys-grid { grid-template-columns: 1fr; }
+      .header { padding: 12px 0 16px; }
+      .header-title { font-size: 18px; }
+      .diag-input-row { flex-direction: column; }
+    }
+
+    /* ---- Footer ---- */
+    .footer {
+      text-align: center;
+      padding: 32px 0 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .footer a {
+      color: var(--accent-blue);
+      text-decoration: none;
+    }
+
+    /* ---- Utility ---- */
+    .text-green { color: var(--accent-green); }
+    .text-amber { color: var(--accent-amber); }
+    .text-red { color: var(--accent-red); }
+    .text-blue { color: var(--accent-blue); }
+    .text-cyan { color: var(--accent-cyan); }
+    .text-purple { color: var(--accent-purple); }
+
+    .mt-12 { margin-top: 12px; }
+    .mt-20 { margin-top: 20px; }
+
+    /* Fade-in animation */
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ========== HEADER ========== -->
+    <header class="header fade-in">
+      <div class="header-brand">
+        <div class="header-logo">🐄</div>
+        <div>
+          <div class="header-title">VetMeds Livestock AI</div>
+          <div class="header-subtitle">Raspberry Pi 4 Edge Node</div>
+        </div>
+      </div>
+      <div class="header-status">
+        <div class="status-chip">
+          <div class="status-dot green" id="statusDot"></div>
+          <span id="statusText">Connecting…</span>
+        </div>
+        <div class="status-chip">
+          <span>🖥️</span>
+          <span id="hostnameText">—</span>
+        </div>
+        <div class="status-chip">
+          <span>🕒</span>
+          <span id="clockText">--:--:--</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ========== STATS ROW ========== -->
+    <div class="stats-row fade-in" id="statsRow">
+      <div class="stat-card">
+        <div class="stat-label">CPU Temperature</div>
+        <div><span class="stat-value" id="statCpuTemp">—</span><span class="stat-unit">°C</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CPU Usage</div>
+        <div><span class="stat-value" id="statCpuUsage">—</span><span class="stat-unit">%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">RAM Usage</div>
+        <div><span class="stat-value" id="statRam">—</span><span class="stat-unit">MB</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disk Usage</div>
+        <div><span class="stat-value" id="statDisk">—</span><span class="stat-unit">%</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Uptime</div>
+        <div><span class="stat-value" id="statUptime" style="font-size:18px;">—</span></div>
+      </div>
+    </div>
+
+    <!-- ========== MAIN GRID ========== -->
+    <div class="main-grid">
+
+      <!-- Left: Camera Feed -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-header-icon" style="background: rgba(239, 68, 68, 0.12); color: var(--accent-red);">📹</div>
+            Live Camera Feed — YOLOv8 Detection
+          </div>
+          <div class="status-chip" style="font-size:11px;">
+            <div class="live-dot"></div>
+            LIVE
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="video-container" id="videoContainer">
+            <img id="videoFeed" src="/api/stream" alt="Live MJPEG Stream" onerror="handleVideoError()" />
+            <div class="video-overlay">
+              <div class="live-dot"></div>
+              <span>Pi Camera • YOLOv8n</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Detection Log + System -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+
+        <!-- Detection Log -->
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-header-title">
+              <div class="card-header-icon" style="background: rgba(16, 185, 129, 0.12); color: var(--accent-green);">🎯</div>
+              Detection Log
+            </div>
+            <span style="font-size:12px; color:var(--text-muted); font-family: 'JetBrains Mono', monospace;" id="detectionCount">0 objects</span>
+          </div>
+          <div class="card-body">
+            <div class="detection-list" id="detectionList">
+              <div class="empty-state">
+                <div class="empty-state-icon">🔍</div>
+                <div>Waiting for detections…</div>
+                <div style="font-size:11px; margin-top:4px;">Camera feed will populate results here</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Monitor -->
+        <div class="card fade-in">
+          <div class="card-header">
+            <div class="card-header-title">
+              <div class="card-header-icon" style="background: rgba(168, 85, 247, 0.12); color: var(--accent-purple);">⚙️</div>
+              System Monitor
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="sys-grid" id="sysGrid">
+              <div class="sys-item">
+                <div class="sys-item-label">CPU Temp</div>
+                <div class="sys-item-value text-amber" id="sysCpuTemp">—°C</div>
+                <div class="sys-bar"><div class="sys-bar-fill fill-amber" id="sysCpuTempBar" style="width:0%"></div></div>
+              </div>
+              <div class="sys-item">
+                <div class="sys-item-label">CPU Load</div>
+                <div class="sys-item-value text-blue" id="sysCpuLoad">—%</div>
+                <div class="sys-bar"><div class="sys-bar-fill fill-blue" id="sysCpuLoadBar" style="width:0%"></div></div>
+              </div>
+              <div class="sys-item">
+                <div class="sys-item-label">Memory</div>
+                <div class="sys-item-value text-green" id="sysMemory">—%</div>
+                <div class="sys-bar"><div class="sys-bar-fill fill-green" id="sysMemoryBar" style="width:0%"></div></div>
+              </div>
+              <div class="sys-item">
+                <div class="sys-item-label">Disk</div>
+                <div class="sys-item-value text-cyan" id="sysDisk">—%</div>
+                <div class="sys-bar"><div class="sys-bar-fill fill-cyan" id="sysDiskBar" style="width:0%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========== BOTTOM: AI Diagnostics ========== -->
+    <div class="bottom-grid">
+
+      <!-- AI Diagnostics -->
+      <div class="card fade-in diag-section">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-header-icon" style="background: rgba(59, 130, 246, 0.12); color: var(--accent-blue);">🧠</div>
+            AI Veterinary Diagnostics
+          </div>
+          <span style="font-size:11px; color:var(--text-muted);">Gemini + Groq</span>
+        </div>
+        <div class="card-body">
+          <div class="diag-form">
+            <textarea class="diag-textarea" id="diagSymptoms" placeholder="Describe symptoms, e.g.: cow refusing feed, elevated body temperature, swollen udder…" rows="3"></textarea>
+            <div class="diag-input-row">
+              <input class="diag-input" id="diagCowId" placeholder="Animal ID (optional)" />
+              <button class="btn-diagnose" id="btnDiagnose" onclick="runDiagnostics()">
+                🔬 Run AI Diagnosis
+              </button>
+            </div>
+          </div>
+          <div id="diagResult"></div>
+        </div>
+      </div>
+
+      <!-- Quick Actions / Animal Registry -->
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-header-icon" style="background: rgba(34, 211, 238, 0.12); color: var(--accent-cyan);">📋</div>
+            Quick Actions
+          </div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <button class="btn-diagnose" style="background: linear-gradient(135deg, #10b981, #059669);" onclick="captureSnapshot()">
+              📸 Capture Snapshot
+            </button>
+            <button class="btn-diagnose" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);" onclick="identifyAnimal()">
+              🐾 Identify Animal (AI Vision)
+            </button>
+            <button class="btn-diagnose" style="background: linear-gradient(135deg, #f59e0b, #d97706);" onclick="refreshSystemInfo()">
+              🔄 Refresh System Info
+            </button>
+            <button class="btn-diagnose" style="background: linear-gradient(135deg, #ef4444, #dc2626);" onclick="clearDetections()">
+              🗑️ Clear Detection Log
+            </button>
+          </div>
+
+          <div class="mt-20">
+            <div style="font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; margin-bottom:10px;">Connection Info</div>
+            <div style="padding:12px; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-secondary); line-height:1.8;">
+              <div>Server: <span class="text-green" id="connServer">—</span></div>
+              <div>Platform: <span class="text-cyan" id="connPlatform">—</span></div>
+              <div>OS: <span class="text-blue" id="connOS">—</span></div>
+              <div>Camera: <span id="connCamera">—</span></div>
+              <div>YOLO: <span id="connYolo">—</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Snapshot / AI Vision Result -->
+    <div id="snapshotArea" style="display:none; margin-top:20px;">
+      <div class="card fade-in">
+        <div class="card-header">
+          <div class="card-header-title">
+            <div class="card-header-icon" style="background:rgba(16,185,129,0.12); color:var(--accent-green);">📸</div>
+            <span id="snapshotTitle">Captured Snapshot</span>
+          </div>
+        </div>
+        <div class="card-body" id="snapshotBody" style="text-align:center;">
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+      <p>VetMeds Livestock AI · Running on Raspberry Pi 4 · Built by <strong>Aryan Bavane</strong></p>
+    </footer>
+
+  </div>
+
+  <script>
+    /* ================================================================
+       VetMeds Pi Dashboard — Client-side JavaScript
+       ================================================================ */
+
+    const BASE = window.location.origin;
+
+    // ---- Clock ----
+    function updateClock() {
+      const now = new Date();
+      const t = now.toLocaleTimeString('en-IN', { hour12: false });
+      document.getElementById('clockText').textContent = t;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // ---- Health Check ----
+    let healthOk = false;
+
+    async function checkHealth() {
+      try {
+        const resp = await fetch(`${BASE}/api/health`);
+        const data = await resp.json();
+        healthOk = true;
+
+        const dot = document.getElementById('statusDot');
+        const txt = document.getElementById('statusText');
+        dot.className = 'status-dot green';
+        txt.textContent = 'Online';
+        document.getElementById('hostnameText').textContent = data.hostname || '—';
+
+        // Connection info
+        document.getElementById('connCamera').innerHTML = data.camera
+          ? '<span class="text-green">Connected</span>'
+          : '<span class="text-red">Not Found</span>';
+        document.getElementById('connYolo').innerHTML = data.yolo_loaded
+          ? '<span class="text-green">Loaded</span>'
+          : '<span class="text-amber">Loading…</span>';
+
+      } catch (e) {
+        healthOk = false;
+        document.getElementById('statusDot').className = 'status-dot red';
+        document.getElementById('statusText').textContent = 'Offline';
+      }
+    }
+    checkHealth();
+    setInterval(checkHealth, 10000);
+
+    // ---- System Info ----
+    async function refreshSystemInfo() {
+      try {
+        const resp = await fetch(`${BASE}/api/system-info`);
+        const s = await resp.json();
+
+        document.getElementById('statCpuTemp').textContent = s.cpu_temp_c || '—';
+        document.getElementById('statCpuUsage').textContent = s.cpu_percent || '—';
+        document.getElementById('statRam').textContent = s.ram_used_mb || '—';
+        document.getElementById('statDisk').textContent = s.disk_percent || '—';
+        document.getElementById('statUptime').textContent = s.uptime || '—';
+
+        // System monitor cards
+        document.getElementById('sysCpuTemp').textContent = (s.cpu_temp_c || 0) + '°C';
+        document.getElementById('sysCpuTempBar').style.width = Math.min(s.cpu_temp_c || 0, 100) + '%';
+        applyBarColor('sysCpuTempBar', s.cpu_temp_c, 60, 75);
+
+        document.getElementById('sysCpuLoad').textContent = (s.cpu_percent || 0) + '%';
+        document.getElementById('sysCpuLoadBar').style.width = (s.cpu_percent || 0) + '%';
+        applyBarColor('sysCpuLoadBar', s.cpu_percent, 70, 90);
+
+        document.getElementById('sysMemory').textContent = (s.ram_percent || 0) + '%';
+        document.getElementById('sysMemoryBar').style.width = (s.ram_percent || 0) + '%';
+        applyBarColor('sysMemoryBar', s.ram_percent, 70, 90);
+
+        document.getElementById('sysDisk').textContent = (s.disk_percent || 0) + '%';
+        document.getElementById('sysDiskBar').style.width = (s.disk_percent || 0) + '%';
+        applyBarColor('sysDiskBar', s.disk_percent, 70, 90);
+
+        // Connection info
+        document.getElementById('connServer').textContent = s.hostname || '—';
+        document.getElementById('connPlatform').textContent = s.platform || '—';
+        document.getElementById('connOS').textContent = s.os || '—';
+      } catch (e) {
+        console.warn('System info fetch failed:', e);
+      }
+    }
+
+    function applyBarColor(barId, value, warnThreshold, critThreshold) {
+      const bar = document.getElementById(barId);
+      if (!bar) return;
+      bar.className = 'sys-bar-fill';
+      if (value >= critThreshold) bar.classList.add('fill-red');
+      else if (value >= warnThreshold) bar.classList.add('fill-amber');
+      else bar.classList.add('fill-green');
+    }
+
+    refreshSystemInfo();
+    setInterval(refreshSystemInfo, 5000);
+
+    // ---- Detections Polling ----
+    const ANIMAL_LABELS = ['cow', 'horse', 'sheep', 'dog', 'cat', 'bird', 'bear', 'elephant', 'zebra', 'giraffe'];
+    const PERSON_LABELS = ['person'];
+    const VEHICLE_LABELS = ['car', 'truck', 'bus', 'motorcycle', 'bicycle', 'train', 'boat', 'airplane'];
+
+    function getBadgeClass(label) {
+      const l = label.toLowerCase();
+      if (ANIMAL_LABELS.includes(l)) return 'badge-animal';
+      if (PERSON_LABELS.includes(l)) return 'badge-person';
+      if (VEHICLE_LABELS.includes(l)) return 'badge-vehicle';
+      return 'badge-other';
+    }
+
+    function getConfClass(conf) {
+      if (conf >= 70) return 'conf-high';
+      if (conf >= 40) return 'conf-med';
+      return 'conf-low';
+    }
+
+    let allDetections = [];
+
+    async function pollDetections() {
+      try {
+        const resp = await fetch(`${BASE}/api/detections`);
+        const dets = await resp.json();
+        const list = document.getElementById('detectionList');
+        const count = document.getElementById('detectionCount');
+
+        if (dets.length === 0 && allDetections.length === 0) {
+          list.innerHTML = `
+            <div class="empty-state">
+              <div class="empty-state-icon">🔍</div>
+              <div>No objects detected</div>
+              <div style="font-size:11px; margin-top:4px;">Point the camera at livestock or objects</div>
+            </div>`;
+          count.textContent = '0 objects';
+          return;
+        }
+
+        if (dets.length > 0) {
+          // Prepend new detections
+          allDetections = [...dets, ...allDetections].slice(0, 50);
+        }
+
+        count.textContent = `${dets.length} current · ${allDetections.length} total`;
+
+        list.innerHTML = allDetections.map((d, i) => {
+          const timeStr = d.timestamp
+            ? new Date(d.timestamp).toLocaleTimeString('en-IN', { hour12: false })
+            : '';
+          return `
+            <div class="detection-item" style="animation-delay:${i * 0.03}s">
+              <span class="detection-badge ${getBadgeClass(d.label)}">${d.label}</span>
+              <span class="detection-conf ${getConfClass(d.confidence)}">${d.confidence}%</span>
+              <span class="detection-time">${timeStr}</span>
+            </div>`;
+        }).join('');
+
+      } catch (e) {
+        // Ignore polling errors
+      }
+    }
+
+    pollDetections();
+    setInterval(pollDetections, 2000);
+
+    // ---- Video error handler ----
+    function handleVideoError() {
+      const container = document.getElementById('videoContainer');
+      container.innerHTML = `
+        <div class="video-no-feed">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z"/>
+          </svg>
+          <div style="font-size:14px; font-weight:600;">Camera feed unavailable</div>
+          <div style="font-size:12px;">Check camera connection on the Pi</div>
+          <button class="btn-diagnose" style="margin-top:8px; font-size:12px; padding:8px 16px;" onclick="retryVideo()">Retry Connection</button>
+        </div>`;
+    }
+
+    function retryVideo() {
+      const container = document.getElementById('videoContainer');
+      container.innerHTML = `
+        <img id="videoFeed" src="/api/stream?t=${Date.now()}" alt="Live MJPEG Stream" onerror="handleVideoError()" />
+        <div class="video-overlay">
+          <div class="live-dot"></div>
+          <span>Pi Camera · YOLOv8n</span>
+        </div>`;
+    }
+
+    // ---- AI Diagnostics ----
+    async function runDiagnostics() {
+      const symptoms = document.getElementById('diagSymptoms').value.trim();
+      const cowId = document.getElementById('diagCowId').value.trim();
+      const btn = document.getElementById('btnDiagnose');
+      const resultDiv = document.getElementById('diagResult');
+
+      if (!symptoms) {
+        alert('Please describe the symptoms first.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>Analyzing…';
+
+      try {
+        const resp = await fetch(`${BASE}/api/gemini/diagnose`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ symptoms, cowId }),
+        });
+        const data = await resp.json();
+
+        if (data.success && data.diagnostics) {
+          const d = data.diagnostics;
+          const riskClass = d.riskScore === 'HIGH' ? 'risk-high'
+            : d.riskScore === 'MEDIUM' ? 'risk-medium' : 'risk-normal';
+
+          let recsHtml = '';
+          if (d.recommendations) {
+            for (const [key, sec] of Object.entries(d.recommendations)) {
+              recsHtml += `
+                <div class="diag-rec-title">${sec.title || key}</div>
+                <div style="font-size:11px; color:var(--text-muted); margin-bottom:4px;">${sec.derivedFrom || ''}</div>
+                <ul class="diag-rec-points">
+                  ${(sec.points || []).map(p => `<li>${p}</li>`).join('')}
+                </ul>`;
+            }
+          }
+
+          resultDiv.innerHTML = `
+            <div class="diag-result">
+              <div class="diag-result-header">
+                <span class="diag-risk ${riskClass}">${d.riskScore || 'N/A'}</span>
+                <span class="diag-mode">via ${data.mode} · confidence: ${d.confidence || 'N/A'}</span>
+              </div>
+              <div class="diag-text">${d.diagnosis || 'No diagnosis available.'}</div>
+              ${recsHtml}
+            </div>`;
+        } else {
+          resultDiv.innerHTML = `<div class="diag-result"><div class="diag-text text-red">Error: ${data.error || 'Unknown error'}</div></div>`;
+        }
+      } catch (e) {
+        resultDiv.innerHTML = `<div class="diag-result"><div class="diag-text text-red">Failed to connect to server: ${e.message}</div></div>`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔬 Run AI Diagnosis';
+      }
+    }
+
+    // ---- Capture Snapshot ----
+    async function captureSnapshot() {
+      const area = document.getElementById('snapshotArea');
+      const body = document.getElementById('snapshotBody');
+      const title = document.getElementById('snapshotTitle');
+      title.textContent = 'Captured Snapshot';
+
+      try {
+        body.innerHTML = '<div style="padding:20px; color:var(--text-muted);">Capturing…</div>';
+        area.style.display = 'block';
+        area.scrollIntoView({ behavior: 'smooth' });
+
+        const ts = Date.now();
+        body.innerHTML = `
+          <img src="/api/snapshot?t=${ts}" alt="Snapshot" style="max-width:100%; border-radius:var(--radius-sm); border:1px solid var(--border);" />
+          <div style="margin-top:10px; font-size:12px; color:var(--text-muted); font-family:'JetBrains Mono',monospace;">
+            Captured at ${new Date().toLocaleTimeString('en-IN', { hour12: false })}
+          </div>`;
+      } catch (e) {
+        body.innerHTML = `<div style="padding:20px; color:var(--accent-red);">Failed to capture: ${e.message}</div>`;
+        area.style.display = 'block';
+      }
+    }
+
+    // ---- Identify Animal ----
+    async function identifyAnimal() {
+      const area = document.getElementById('snapshotArea');
+      const body = document.getElementById('snapshotBody');
+      const title = document.getElementById('snapshotTitle');
+      title.textContent = 'AI Animal Identification';
+
+      body.innerHTML = '<div style="padding:20px; color:var(--text-muted);"><span class="spinner" style="border-color:rgba(255,255,255,0.2); border-top-color:var(--accent-blue); width:20px; height:20px;"></span> Capturing & analyzing…</div>';
+      area.style.display = 'block';
+      area.scrollIntoView({ behavior: 'smooth' });
+
+      try {
+        // Get current frame as base64
+        const snapResp = await fetch(`${BASE}/api/snapshot-b64`);
+        const snapData = await snapResp.json();
+
+        if (!snapData.imageBase64) {
+          body.innerHTML = '<div style="padding:20px; color:var(--accent-red);">No frame available from camera.</div>';
+          return;
+        }
+
+        // Call detect-animal API
+        const detectResp = await fetch(`${BASE}/api/gemini/detect-animal`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            imageBase64: snapData.imageBase64,
+            animalsList: [],
+          }),
+        });
+        const detectData = await detectResp.json();
+
+        if (detectData.success && detectData.result) {
+          const r = detectData.result;
+          body.innerHTML = `
+            <img src="/api/snapshot?t=${Date.now()}" alt="Detected" style="max-width:100%; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:16px;" />
+            <div style="text-align:left; padding:16px; background:var(--bg-glass); border:1px solid var(--border); border-radius:var(--radius-sm);">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+                <span class="detection-badge ${getBadgeClass(r.species || 'other')}" style="font-size:13px; padding:6px 14px;">${r.species || 'Unknown'}</span>
+                <span style="font-size:14px; font-weight:700;">${r.name || 'Unidentified'}</span>
+                <span style="font-size:13px; font-family:'JetBrains Mono',monospace; color:var(--accent-green); margin-left:auto;">${r.confidence || '—'}</span>
+              </div>
+              <div style="font-size:13px; color:var(--text-secondary); line-height:1.6; margin-bottom:8px;">
+                <strong>Analysis:</strong> ${r.explanation || 'N/A'}
+              </div>
+              <div style="font-size:13px; color:var(--text-secondary); line-height:1.6;">
+                <strong>Behavior / Health:</strong> ${r.behavior_or_health || 'N/A'}
+              </div>
+              <div style="margin-top:8px; font-size:11px; color:var(--text-muted); font-family:'JetBrains Mono',monospace;">
+                mode: ${detectData.mode} · matched: ${r.matched ? 'yes' : 'no'} · id: ${r.animalId || '—'}
+              </div>
+            </div>`;
+        } else {
+          body.innerHTML = `<div style="padding:20px; color:var(--accent-red);">Detection failed: ${detectData.error || 'Unknown error'}</div>`;
+        }
+      } catch (e) {
+        body.innerHTML = `<div style="padding:20px; color:var(--accent-red);">Error: ${e.message}</div>`;
+      }
+    }
+
+    // ---- Clear Detections ----
+    function clearDetections() {
+      allDetections = [];
+      const list = document.getElementById('detectionList');
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-state-icon">✅</div>
+          <div>Detection log cleared</div>
+        </div>`;
+      document.getElementById('detectionCount').textContent = '0 objects';
+    }
+
+  </script>
+</body>
+</html>
